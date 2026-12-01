@@ -147,7 +147,11 @@ staffAuthRouter.post('/invitations', asyncHandler(async (request, response) => {
     const reportingManager = await staffUsers.findOne({
       _id: reportingManagerId,
       active: true,
-      role: { $in: ['manager', 'admin'] }
+      tenantIds: staffSession?.tenantId ?? 'default',
+      $or: [
+        { role: { $in: ['manager', 'admin'] } },
+        { tenantAdminIds: staffSession?.tenantId ?? 'default' }
+      ]
     });
     if (!reportingManager) throw new HttpError(400, 'Selected reporting manager is not active');
   }
@@ -479,7 +483,10 @@ staffAuthRouter.put('/users/:id/role', requireStaffAdmin, asyncHandler(async (re
       _id: reportingManagerId,
       tenantIds: request.staffUser?.tenantId,
       active: true,
-      role: { $in: ['manager', 'admin'] }
+      $or: [
+        { role: { $in: ['manager', 'admin'] } },
+        { tenantAdminIds: request.staffUser?.tenantId }
+      ]
     });
     if (!reportingManager) throw new HttpError(400, 'Selected reporting manager is not active');
   }
